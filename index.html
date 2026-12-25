@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiveVoice — Đọc bình luận TikTok LIVE</title>
+<style>
+:root{--bg:#090b12;--panel:#121622;--line:#252b3a;--muted:#8d96aa;--pink:#fe2c55;--cyan:#25f4ee;--white:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#25203a 0,transparent 38%),var(--bg);color:var(--white);font:15px Inter,system-ui,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:auto;padding:30px 22px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{font-weight:850;font-size:22px;letter-spacing:-.7px}.brand span{color:var(--pink)}.pill{border:1px solid var(--line);border-radius:99px;padding:8px 13px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 26px}.layout{display:grid;grid-template-columns:360px 1fr;gap:18px}
+.panel{background:linear-gradient(145deg,#151a28,#10141e);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 50px #0003}.panel h2{font-size:15px;margin:0 0 17px}.field{margin-bottom:17px}.field label{display:block;color:#b6bed0;font-size:12px;margin-bottom:8px}.field input,.field select{width:100%;background:#0b0f18;border:1px solid #30384b;color:var(--white);padding:13px 14px;border-radius:10px;outline:none}.field input:focus,.field select:focus{border-color:var(--cyan)}
+.btn{width:100%;border:0;border-radius:11px;padding:13px;font-weight:800;cursor:pointer;background:linear-gradient(90deg,var(--pink),#ff5578);color:white}.btn.secondary{background:#252c3c;color:#dce2ef;margin-top:9px}.btn:disabled{opacity:.5;cursor:not-allowed}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:14px}.dot{width:8px;height:8px;border-radius:50%;background:#687184}.dot.on{background:#37d996;box-shadow:0 0 12px #37d996}
+.toggle{display:flex;justify-content:space-between;align-items:center;margin:13px 0;color:#c8cede;font-size:13px}.toggle input{accent-color:var(--pink);width:17px;height:17px}
+.chat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.chat-head h2{margin:0}.count{font-size:12px;color:var(--muted)}.chat{height:460px;overflow:auto;background:#0b0f18;border:1px solid var(--line);border-radius:13px;padding:12px}.msg{padding:10px 11px;border-bottom:1px solid #202637;animation:in .2s ease}.msg:last-child{border:0}.nick{color:var(--cyan);font-weight:750;font-size:13px}.body{color:#e7eaf2;margin-top:3px;overflow-wrap:anywhere}.time{float:right;color:#657087;font-size:10px}.empty{height:100%;display:grid;place-items:center;text-align:center;color:#6f7890;font-size:13px;line-height:1.7}.foot{display:flex;justify-content:space-between;color:#687187;font-size:11px;margin-top:13px}
+@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.chat{height:390px}.top{align-items:flex-start;gap:12px;flex-direction:column}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand">LIVE<span>VOICE</span> ✦</div><div class="pill">CÔNG CỤ HỖ TRỢ LIVESTREAM</div></header>
+<h1>Nghe mọi bình luận.<br><span style="color:var(--pink)">Không bỏ lỡ tương tác.</span></h1>
+<p class="sub">Kết nối TikTok LIVE và để trợ lý đọc bình luận thành tiếng theo thời gian thực.</p>
+<div class="layout">
+<section class="panel">
+<h2>⚙️ Kết nối livestream</h2>
+<div class="field"><label>TÊN TÀI KHOẢN TIKTOK</label><input id="username" placeholder="Ví dụ: tenkenh (không cần @)"></div>
+<button class="btn" id="connect">Kết nối LIVE</button><button class="btn secondary" id="disconnect" disabled>Ngắt kết nối</button>
+<div class="status"><i class="dot" id="dot"></i><span id="status">Chưa kết nối</span></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2>🔊 Cài đặt giọng đọc — Chị Google</h2>
+<div class="field"><label>GIỌNG ĐỌC</label><select id="voice"><option value="">Chị Google — Tiếng Việt (ưu tiên)</option></select></div>
+<div class="field"><label>TỐC ĐỘ — <span id="rateVal">1.0x</span></label><input id="rate" type="range" min=".6" max="1.8" step=".1" value="1" style="padding:0;accent-color:var(--pink)"></div>
+<div class="field"><label>ÂM LƯỢNG — <span id="volVal">100%</span></label><input id="volume" type="range" min="0" max="1" step=".05" value="1" style="padding:0;accent-color:var(--pink)"></div>
+<label class="toggle">Tự động đọc bình luận <input id="speak" type="checkbox" checked></label>
+<label class="toggle">Đọc tên người bình luận <input id="readName" type="checkbox" checked></label>
+<label class="toggle">Bỏ qua bình luận trùng <input id="dedupe" type="checkbox" checked></label>
+<button class="btn secondary" id="test">▶ Thử giọng đọc</button>
+<button class="btn secondary" id="sampleVoice">♫ Nghe giọng mẫu bạn gửi</button>
+<audio id="voiceSample" src="/voice_sample.mp3" preload="auto"></audio>
+</section>
+<section class="panel">
+<div class="chat-head"><h2>💬 Bình luận trực tiếp</h2><span class="count" id="count">0 bình luận</span></div>
+<div class="chat" id="chat"><div class="empty" id="empty">Chưa có bình luận nào.<br>Nhập tên tài khoản và kết nối LIVE để bắt đầu.</div></div>
+<div class="foot"><span>Bình luận mới sẽ hiển thị ở đây</span><button id="clear" style="background:none;border:0;color:#aab3c5;cursor:pointer">Xóa danh sách</button></div>
+</section></div>
+<p style="color:#687187;font-size:11px;margin-top:20px">Lưu ý: Cần chạy máy chủ Python đi kèm. Kết nối sử dụng thư viện bên thứ ba không chính thức; TikTok có thể thay đổi giao thức bất kỳ lúc nào.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);let source=null,count=0,lastText='',voices=[];
+function loadVoices(){
+  voices=speechSynthesis.getVoices();
+  const sel=$('voice'), previous=sel.value;
+  sel.innerHTML='<option value="">Chị Google — Tiếng Việt (ưu tiên)</option>';
+  const vi=voices.filter(v=>v.lang.toLowerCase().startsWith('vi'));
+  vi.forEach(v=>{
+    const o=document.createElement('option');o.value=v.name;
+    o.textContent=(/google/i.test(v.name)?'⭐ Google · ':'')+v.name+' — '+v.lang;
+    sel.append(o);
+  });
+  // Ưu tiên voice Google tiếng Việt; tên voice không phải trình duyệt nào cũng công khai giới tính.
+  const googleFemale=vi.find(v=>/google/i.test(v.name)&&/female|woman|nữ/i.test(v.name));
+  const googleVi=vi.find(v=>/google/i.test(v.name));
+  const femaleVi=vi.find(v=>/female|woman|nữ/i.test(v.name));
+  const preferred=googleFemale||googleVi||femaleVi;
+  if(previous && voices.some(v=>v.name===previous)) sel.value=previous;
+  else if(preferred) sel.value=preferred.name;
+}
+speechSynthesis.onvoiceschanged=loadVoices;loadVoices();
+$('rate').oninput=()=> $('rateVal').textContent=Number($('rate').value).toFixed(1)+'x';
+$('volume').oninput=()=> $('volVal').textContent=Math.round(+$('volume').value*100)+'%';
+function say(text){if(!$('speak').checked)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='vi-VN';u.rate=+$('rate').value;u.volume=+$('volume').value;const chosen=$('voice').value;const vi=voices.filter(x=>x.lang.toLowerCase().startsWith('vi'));const v=chosen?voices.find(x=>x.name===chosen):(vi.find(x=>/google/i.test(x.name)&&/female|woman|nữ/i.test(x.name))||vi.find(x=>/google/i.test(x.name))||vi.find(x=>/female|woman|nữ/i.test(x.name)));if(v)u.voice=v;speechSynthesis.speak(u)}
+function addMessage(nick,msg){const box=$('chat');$('empty')?.remove();const el=document.createElement('div');el.className='msg';const safeNick=document.createElement('span');safeNick.className='nick';safeNick.textContent='@'+nick;const time=document.createElement('span');time.className='time';time.textContent=new Date().toLocaleTimeString('vi-VN');const body=document.createElement('div');body.className='body';body.textContent=msg;el.append(safeNick,time,body);box.append(el);box.scrollTop=box.scrollHeight;count++;$('count').textContent=count+' bình luận';if($('dedupe').checked&&msg===lastText)return;lastText=msg;say(($('readName').checked?nick+' nói: ':'')+msg)}
+$('connect').onclick=async()=>{const username=$('username').value.trim().replace(/^@/,'');if(!username){alert('Nhập tên tài khoản TikTok trước nhé.');return}
+$('connect').disabled=true;$('status').textContent='Đang kết nối...';
+try{const r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});const d=await r.json();if(!r.ok)throw Error(d.error||'Không thể kết nối');$('dot').classList.add('on');$('status').textContent='Đã gửi yêu cầu kết nối @'+username;$('disconnect').disabled=false;source=new EventSource('/events');source.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='comment')addMessage(d.nickname,d.comment);if(d.type==='status')$('status').textContent=d.message};source.onerror=()=>{$('status').textContent='Mất kết nối dữ liệu — đang thử lại'};}catch(e){$('status').textContent=e.message;$('connect').disabled=false}};
+$('disconnect').onclick=async()=>{source?.close();await fetch('/disconnect',{method:'POST'});$('dot').classList.remove('on');$('status').textContent='Đã ngắt kết nối';$('connect').disabled=false;$('disconnect').disabled=true;speechSynthesis.cancel()};
+$('test').onclick=()=>say('Xin chào! Đây là giọng đọc thử bình luận TikTok LIVE.');
+$('sampleVoice').onclick=()=>{const a=$('voiceSample');a.currentTime=0;a.play().catch(()=>alert('Trình duyệt chưa cho phép phát âm thanh. Hãy bấm lại nút nhé.'));};
+
+$('clear').onclick=()=>{count=0;$('count').textContent='0 bình luận';$('chat').innerHTML='<div class="empty" id="empty">Danh sách đã được xóa.</div>'};
+</script></body></html>
