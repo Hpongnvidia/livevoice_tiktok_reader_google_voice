@@ -238,4 +238,9 @@ document.getElementById("pitch").oninput = function() {
   step="0.1"
   value="1"
 >
-
+utterance.pitch = Number(
+  document.getElementById("pitch").value
+);
+document.getElementById("pitch").oninput = function() {
+  document.getElementById("pitchValue").textContent = this.value;
+};
