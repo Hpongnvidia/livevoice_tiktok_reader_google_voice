@@ -78,3 +78,150 @@ $('sampleVoice').onclick=()=>{const a=$('voiceSample');a.currentTime=0;a.play().
 
 $('clear').onclick=()=>{count=0;$('count').textContent='0 bình luận';$('chat').innerHTML='<div class="empty" id="empty">Danh sách đã được xóa.</div>'};
 </script></body></html>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Voice Reader</title>
+
+<style>
+body {
+  background: #171923;
+  color: white;
+  font-family: Arial;
+  padding: 20px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: #252a3a;
+  padding: 22px;
+  border-radius: 18px;
+}
+h2 { text-align: center; color: #8b9cff; }
+textarea, select, button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  margin: 9px 0;
+  border-radius: 10px;
+  border: none;
+}
+textarea {
+  height: 150px;
+  background: #171923;
+  color: white;
+}
+select { background: #343b50; color: white; }
+button {
+  background: #687cff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+label { display: block; margin-top: 12px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>🎙 AI Voice Reader</h2>
+
+<textarea id="text"
+placeholder="Nhập nội dung muốn đọc..."></textarea>
+
+<label>Chọn giọng đọc:</label>
+<select id="voice"></select>
+
+<label>Tốc độ đọc: <span id="rateValue">1</span></label>
+<input type="range" id="rate"
+min="0.5" max="2" step="0.1" value="1">
+
+<label>Cao độ: <span id="pitchValue">1</span></label>
+<input type="range" id="pitch"
+min="0.5" max="2" step="0.1" value="1">
+
+<div class="buttons">
+<button onclick="speak()">▶ Đọc</button>
+<button onclick="pause()">⏸ Tạm dừng</button>
+<button onclick="resume()">▶ Tiếp tục</button>
+<button onclick="stop()">⏹ Dừng</button>
+</div>
+</div>
+
+<script>
+const synth = window.speechSynthesis;
+const voiceSelect = document.getElementById("voice");
+
+let voices = [];
+
+function loadVoices() {
+  voices = synth.getVoices();
+  voiceSelect.innerHTML = "";
+
+  voices.forEach((voice, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+
+    const lang = voice.lang;
+    const name = voice.name;
+
+    option.textContent = `${name} (${lang})`;
+    voiceSelect.appendChild(option);
+  });
+}
+
+loadVoices();
+synth.onvoiceschanged = loadVoices;
+
+function speak() {
+  const text = document.getElementById("text").value;
+
+  if (!text.trim()) return;
+
+  synth.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  const selected = voices[voiceSelect.value];
+
+  if (selected) {
+    utterance.voice = selected;
+    utterance.lang = selected.lang;
+  }
+
+  utterance.rate = document.getElementById("rate").value;
+  utterance.pitch = document.getElementById("pitch").value;
+
+  synth.speak(utterance);
+}
+
+function pause() {
+  synth.pause();
+}
+
+function resume() {
+  synth.resume();
+}
+
+function stop() {
+  synth.cancel();
+}
+
+document.getElementById("rate").oninput = function() {
+  document.getElementById("rateValue").textContent = this.value;
+};
+
+document.getElementById("pitch").oninput = function() {
+  document.getElementById("pitchValue").textContent = this.value;
+};
+</script>
+</body>
+</html>
