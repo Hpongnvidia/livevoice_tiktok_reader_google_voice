@@ -77,7 +77,13 @@ $('test').onclick=()=>say('Xin chào! Đây là giọng đọc thử bình luậ
 $('sampleVoice').onclick=()=>{const a=$('voiceSample');a.currentTime=0;a.play().catch(()=>alert('Trình duyệt chưa cho phép phát âm thanh. Hãy bấm lại nút nhé.'));};
 
 $('clear').onclick=()=>{count=0;$('count').textContent='0 bình luận';$('chat').innerHTML='<div class="empty" id="empty">Danh sách đã được xóa.</div>'};
-</script></body></html>
+</script></body></html> 
+audio_config = texttospeech.AudioConfig(
+    audio_encoding=texttospeech.AudioEncoding.MP3,
+    speaking_rate=1.0,
+    pitch=5.0,
+    volume_gain_db=0.0
+)
 
 
 
